@@ -4,6 +4,8 @@
 #include "nes.h"
 #include "utils.h"
 
+//#define UNLIMITED_SPEED
+
 #define INES_HEADER_SIZE 0x10
 
 bool nes_init(nes_t *nes, nes_render_context_t *render_ctx)
@@ -31,7 +33,7 @@ bool nes_init(nes_t *nes, nes_render_context_t *render_ctx)
 
 	nes->key_state = 0;
 
-	nes->frame_start = 0;
+	nes->frame_start_ns = 0;
 	nes->frames = 0;
 
 	nes->master_clock_cycles = 0;
@@ -183,7 +185,7 @@ void nes_do_master_cycle(nes_t *nes, uint32_t master_clock_frame)
 
 void nes_do_frame_cycle(nes_t *nes)
 {
-	nes->frame_start = SDL_GetTicks();
+	nes->frame_start_ns = SDL_GetTicksNS();
 
 	for (uint32_t master_clock_frame = 0; 
 		master_clock_frame < MASTER_CLOCK_CYCLES_PER_FRAME; 
@@ -205,10 +207,10 @@ void nes_cleanup(nes_t *nes)
 	memory_cleanup(&nes->memory);
 }
 
-static void nes_delay(nes_t *nes, uint32_t time)
+static void nes_delay(nes_t *nes, uint64_t time)
 {
 	#ifndef UNLIMITED_SPEED
-	SDL_Delay(time);
+	SDL_DelayNS(time);
 	#endif
 }
 
@@ -217,13 +219,13 @@ TODO: Might want to improve delay logic
 */
 void nes_delay_if_necessary(nes_t *nes)
 {
-	static const double TARGET_DELAY_TIME_MS = 
-		MILLISECONDS_PER_SECOND / (NES_FRAMES_PER_SECOND * SPEED_MODIFIER);
+	static const double TARGET_DELAY_TIME_NS = 
+		NANOSECONDS_PER_SECOND / (NES_FRAMES_PER_SECOND * SPEED_MODIFIER);
 	
-	double frametime = (double)(SDL_GetTicks() - nes->frame_start);
+	double frametime = (double)(SDL_GetTicksNS() - nes->frame_start_ns);
 
-	if (TARGET_DELAY_TIME_MS > frametime) {
-		uint32_t time_delta = TARGET_DELAY_TIME_MS - frametime;
+	if (TARGET_DELAY_TIME_NS > frametime) {
+		uint64_t time_delta = TARGET_DELAY_TIME_NS - frametime;
 		nes_delay(nes, time_delta);
 	}
 }

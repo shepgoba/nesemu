@@ -12,7 +12,7 @@ struct SDL_Texture;
 
 #define SPEED_MODIFIER 1.0
 
-#define MILLISECONDS_PER_SECOND 1000.0
+#define NANOSECONDS_PER_SECOND 1000000000
 #define NES_FRAMES_PER_SECOND 60.0988138974
 
 #define MASTER_CLOCK_PER_SEC 21477272
@@ -44,7 +44,7 @@ struct nes {
 
 	uint8_t key_state;
 
-	uint32_t frame_start;
+	uint64_t frame_start_ns;
 	uint64_t frames;
 
 	uint64_t master_clock_cycles;

@@ -31,7 +31,7 @@ int main(int argc, char **argv)
 	}
 	#ifdef __APPLE__
 	// TODO: fix code so fix integer scaling works on metal
-	SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
+	//SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
 	#endif
 	SDL_Renderer *renderer = SDL_CreateRenderer(
 		window, 
