@@ -113,16 +113,9 @@ void nes_clear_screen(nes_t *nes)
 
 static void render_frame(nes_render_context_t *render_ctx, uint32_t **video_data) 
 {
-	static const SDL_FRect video_display_rect = {
-		0,
-		0, 
-		INTERNAL_VIDEO_WIDTH * VIDEO_SCALE, 
-		INTERNAL_VIDEO_HEIGHT * VIDEO_SCALE
-	};
-
 	SDL_UnlockTexture(render_ctx->video_texture);
 
-	SDL_RenderTexture(render_ctx->renderer, render_ctx->video_texture, NULL, &video_display_rect);
+	SDL_RenderTexture(render_ctx->renderer, render_ctx->video_texture, NULL, NULL);
 	SDL_RenderPresent(render_ctx->renderer);
 
 	int texture_pitch;

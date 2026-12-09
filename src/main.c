@@ -24,15 +24,12 @@ int main(int argc, char **argv)
 		APP_NAME,
 		INTERNAL_VIDEO_WIDTH * VIDEO_SCALE,
 		INTERNAL_VIDEO_HEIGHT * VIDEO_SCALE,
-		0
+		SDL_WINDOW_HIGH_PIXEL_DENSITY
 	);
 	if (!window) {
 		exit_with_error(5, "Could not create window!");
 	}
-	#ifdef __APPLE__
-	// TODO: fix code so fix integer scaling works on metal
-	SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl");
-	#endif
+
 	SDL_Renderer *renderer = SDL_CreateRenderer(
 		window, 
 		NULL
@@ -52,7 +49,9 @@ int main(int argc, char **argv)
 		exit_with_error(7, "Could not create video texture!");
 	}
 	SDL_SetTextureScaleMode(video_texture, SDL_SCALEMODE_NEAREST);
-
+	SDL_SetRenderLogicalPresentation(renderer, 
+		INTERNAL_VIDEO_WIDTH, INTERNAL_VIDEO_HEIGHT,
+    	SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 	nes_render_context_t render_ctx = {
 		renderer,
 		video_texture
